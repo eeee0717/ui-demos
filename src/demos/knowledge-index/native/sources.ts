@@ -53,12 +53,23 @@ export type Jobs = Partial<Record<SourceId, number>>;
 
 export function indexSource(source: Source, jobs: Jobs, now: number) {
   const start = jobs[source.id];
-  const progress =
-    start === undefined ? 0 : Math.max(0, Math.min(1, (now - start) / source.duration));
-  const status =
-    start === undefined ? "idle" : now < start ? "queued" : progress === 1 ? "ready" : "syncing";
+  if (start === undefined || now < start) {
+    return {
+      ...source,
+      status: start === undefined ? "idle" : "queued",
+      progress: 0,
+      indexed: 0,
+    } as const;
+  }
 
-  return { ...source, progress, status, indexed: Math.floor(progress * source.chunks) } as const;
+  const ready = now >= start + source.duration;
+  const progress = ready ? 1 : Math.min(1 - Number.EPSILON / 2, (now - start) / source.duration);
+  return {
+    ...source,
+    progress,
+    status: ready ? "ready" : "syncing",
+    indexed: Math.floor(progress * source.chunks),
+  } as const;
 }
 
 export type IndexedSource = ReturnType<typeof indexSource>;

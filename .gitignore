@@ -2,5 +2,7 @@ node_modules/
 dist/
 .nsh/
 /public/knowledge-index/
+/playwright-report/
+/test-results/
 *.local
 .DS_Store

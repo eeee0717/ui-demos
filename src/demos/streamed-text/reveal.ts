@@ -26,6 +26,7 @@ export function createReveal(
     ghost?: HTMLSpanElement;
   }[] = [];
   let front = 0;
+  let paintedFront = -1;
 
   output.style.setProperty("--reveal-duration", `${tuning.duration}ms`);
   output.style.setProperty("--reveal-blur-time", `${tuning.duration * 0.6}ms`);
@@ -33,17 +34,15 @@ export function createReveal(
   output.style.setProperty("--reveal-rise", `${tuning.distance / 16}em`);
 
   function insert(fragment: DocumentFragment, unit: string, now: number) {
+    const content = timed ? unit.trimEnd() : unit;
     const pieces = timed
-      ? [unit.trimEnd(), unit.slice(unit.trimEnd().length)]
-      : splitGraphemes(unit);
+      ? [content, unit.slice(content.length)]
+      : tuning.unit === "letter"
+        ? [unit]
+        : splitGraphemes(unit);
     for (const text of pieces) {
       if (!text) {
         continue;
-      }
-
-      front += timed ? 1 : 0;
-      if (!timed && !/^\s+$/u.test(text)) {
-        front += 1;
       }
 
       if (/^\s+$/u.test(text)) {
@@ -66,7 +65,7 @@ export function createReveal(
         node.append(ghost);
       }
 
-      live.push({ node, text, at: now, position: front, ghost });
+      live.push({ node, text, at: now, position: ++front, ghost });
     }
   }
 
@@ -79,9 +78,13 @@ export function createReveal(
   }
 
   function paint(now: number, doneAt: number) {
-    const drawPixel = renderer?.frame();
     const currentFront =
       front + (Number.isFinite(doneAt) ? ((now - doneAt) * tuning.speed) / 1000 : 0);
+    if (!timed && effect === "soft" && currentFront === paintedFront) {
+      return live.length > 0;
+    }
+    paintedFront = currentFront;
+    const drawPixel = renderer?.frame();
 
     for (let index = live.length - 1; index >= 0; index -= 1) {
       const { node, text, at, position, ghost } = live[index];

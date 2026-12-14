@@ -1,9 +1,17 @@
-import { useEffect, useState, type MouseEventHandler } from "react";
+import {
+  lazy,
+  startTransition,
+  Suspense,
+  useEffect,
+  useState,
+  type MouseEventHandler,
+} from "react";
 import knowledgeIndexCover from "./assets/demo-previews/knowledge-index.webp";
 import streamedTextCover from "./assets/demo-previews/streamed-text.webp";
 import { DemoNavigation } from "./DemoNavigation";
 import { KnowledgeIndexDemo } from "./demos/knowledge-index/KnowledgeIndexDemo";
-import { StreamedTextDemo } from "./demos/streamed-text/StreamedTextDemo";
+
+const StreamedTextDemo = lazy(() => import("./demos/streamed-text/StreamedTextDemo"));
 
 const demos = [
   {
@@ -41,7 +49,7 @@ export function App() {
   const entry = demos.find((demo) => demo.key === key);
 
   useEffect(() => {
-    const sync = () => setKey(readDemoKey());
+    const sync = () => startTransition(() => setKey(readDemoKey()));
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
   }, []);
@@ -61,9 +69,9 @@ export function App() {
     event.preventDefault();
     const next = new URL(event.currentTarget.href);
     const nextKey = next.searchParams.get("demo");
-    if (nextKey !== key) {
+    if (nextKey !== readDemoKey()) {
       window.history.pushState(null, "", next.pathname + next.search);
-      setKey(nextKey);
+      startTransition(() => setKey(nextKey));
       window.scrollTo(0, 0);
     }
   };
@@ -72,7 +80,17 @@ export function App() {
     <div className="demo-shell">
       <DemoNavigation onNavigate={navigate} />
       <div className="demo-content">
-        {entry ? <entry.Component /> : <DemoGallery onNavigate={navigate} />}
+        <Suspense
+          fallback={
+            <div className="demo-embedded-page">
+              <div className="demo-embedded-loading" role="status">
+                正在加载 Demo…
+              </div>
+            </div>
+          }
+        >
+          {entry ? <entry.Component /> : <DemoGallery onNavigate={navigate} />}
+        </Suspense>
       </div>
     </div>
   );

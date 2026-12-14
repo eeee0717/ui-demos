@@ -6,9 +6,13 @@
   "scripts": {
     "dev": "bun run build:nsh && vp dev",
     "dev:nsh": "bun scripts/nsh-knowledge.mjs dev",
-    "check": "vp check && tsc --noEmit && bun run check:nsh",
+    "check": "bun run check:source && tsc --noEmit && bun run test && bun run check:nsh",
+    "check:source": "vp check",
     "check:nsh": "bun scripts/nsh-knowledge.mjs check",
-    "build": "tsc --noEmit && bun run build:nsh && vp build",
+    "test": "bun test tests/*.test.ts",
+    "test:browser": "playwright test",
+    "build": "bun run build:nsh && bun run build:site",
+    "build:site": "tsc --noEmit && vp build",
     "build:nsh": "bun scripts/nsh-knowledge.mjs package",
     "preview": "vp preview"
   },
@@ -17,6 +21,7 @@
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@tailwindcss/vite": "^4",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

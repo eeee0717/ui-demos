@@ -84,7 +84,7 @@ export function playStream(
       pending = available.pending;
 
       for (const text of available.units) {
-        const length = splitGraphemes(text).length;
+        const length = tuning.unit === "letter" ? 1 : splitGraphemes(text).length;
         backlog += length;
         queue.push({ text, length });
       }

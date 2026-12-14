@@ -6,16 +6,24 @@ const cjk = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han
 const closingPunctuation = /^[\p{Pe}\p{Pf}、。，！？；：,.!?;:…]/u;
 
 export function splitGraphemes(text: string) {
+  if (!/[^ -~\t\r\n]/u.test(text) && !text.includes("\r\n")) {
+    return text.split("");
+  }
   return Array.from(graphemes.segment(text), ({ segment }) => segment);
 }
 
 function readPhrases(source: string, flush: boolean) {
   const units: string[] = [];
-  const boundary = /(?:[,.;:!?，。；：！？]+[\p{Pe}\p{Pf}"']*|\n+)[^\S\n]*/gu;
+  const boundary = /(?:[,.;:!?，。；：！？]+[\p{Pe}\p{Pf}"']*|(?:\r?\n)+)(?:(?!\r\n)[^\S\n])*/gu;
+  const segments = graphemes.segment(source);
   let from = 0;
 
   for (const match of source.matchAll(boundary)) {
-    const end = match.index + match[0].length;
+    const last = segments.containing(match.index + match[0].length - 1)!;
+    const end = last.index + last.segment.length;
+    if (end <= from) {
+      continue;
+    }
     if (end === source.length && !flush) {
       break;
     }
@@ -66,10 +74,9 @@ export function readUnits(source: string, flush: boolean, unit: Unit = "word") {
     hasSpace = false;
   }
 
-  if (text && (flush || hasSpace)) {
+  if (flush && text) {
     units.push(text);
-    text = "";
   }
 
-  return { units, pending: text };
+  return { units, pending: flush ? "" : text };
 }

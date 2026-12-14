@@ -26,7 +26,7 @@ const statusLabels: Record<StreamPhase, string> = {
   stopped: "已停止",
 };
 
-export function StreamedTextDemo() {
+export default function StreamedTextDemo() {
   const outputRef = useRef<HTMLDivElement>(null);
   const roseRef = useRef<HTMLCanvasElement>(null);
   const pixelsRef = useRef<HTMLCanvasElement>(null);
