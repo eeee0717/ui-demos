@@ -4,9 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp dev",
-    "check": "vp check && tsc --noEmit",
-    "build": "tsc --noEmit && vp build",
+    "dev": "bun run build:nsh && vp dev",
+    "dev:nsh": "bun scripts/nsh-knowledge.mjs dev",
+    "check": "vp check && tsc --noEmit && bun run check:nsh",
+    "check:nsh": "bun scripts/nsh-knowledge.mjs check",
+    "build": "tsc --noEmit && bun run build:nsh && vp build",
+    "build:nsh": "bun scripts/nsh-knowledge.mjs package",
     "preview": "vp preview"
   },
   "dependencies": {

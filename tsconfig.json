@@ -14,5 +14,6 @@
     "noUncheckedSideEffectImports": true,
     "types": ["vite-plus/client"]
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "vite.config.ts"],
+  "exclude": ["src/demos/knowledge-index/native"]
 }

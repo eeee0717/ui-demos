@@ -1,4 +1,6 @@
 node_modules/
 dist/
+.nsh/
+/public/knowledge-index/
 *.local
 .DS_Store
