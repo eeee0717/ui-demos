@@ -97,13 +97,22 @@ test("a slow demo download leaves the gallery visible and browser Back still win
   }
 });
 
-test("one theme button cycles system, dark, light and system on every route", async ({ page }) => {
+test("the repository link sits before the single cycling theme button on every route", async ({
+  page,
+}) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("./");
   for (const name of [null, "AI 流式文本", "知识库同步"]) {
     if (name) await page.getByRole("link", { name, exact: true }).click();
     const switcher = page.getByRole("button", { name: /^当前主题/ });
+    const github = page.getByRole("link", { name: "在 GitHub 上为仓库加星" });
     await expect(switcher).toHaveCount(1);
+    await expect(github).toBeVisible();
+    await expect(github).toHaveAttribute("href", "https://github.com/eeee0717/ui-demos");
+    await expect(github).toHaveAttribute("target", "_blank");
+    const githubBounds = (await github.boundingBox())!;
+    const switcherBounds = (await switcher.boundingBox())!;
+    expect(githubBounds.x + githubBounds.width).toBeLessThan(switcherBounds.x);
     for (const [label, resolved] of [
       ["跟随系统", "light"],
       ["深色", "dark"],

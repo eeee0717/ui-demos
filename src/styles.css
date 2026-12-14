@@ -248,12 +248,12 @@
     color: var(--demo-accent-ink);
   }
 
-  .demo-theme-toggle {
+  .demo-icon-button {
     width: 2.25rem;
     padding: 0;
   }
 
-  .demo-theme-toggle svg {
+  .demo-icon-button svg {
     width: 1.0625rem;
     height: 1.0625rem;
   }
@@ -262,7 +262,7 @@
     cursor: pointer;
   }
 
-  .demo-button:enabled:hover {
+  .demo-button:is(:enabled, :any-link):hover {
     box-shadow: 1px 1px 0 var(--demo-border);
     translate: 2px 2px;
   }
@@ -272,7 +272,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .demo-button:enabled:hover {
+    .demo-button:is(:enabled, :any-link):hover {
       translate: none;
     }
   }

@@ -78,7 +78,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      className="demo-button demo-theme-toggle"
+      className="demo-button demo-icon-button"
       aria-label={actionLabel}
       title={actionLabel}
       onClick={() => select(next)}
