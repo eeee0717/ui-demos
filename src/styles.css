@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+    color: CanvasText;
+    background: Canvas;
+  }
+}
